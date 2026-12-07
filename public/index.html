@@ -162,7 +162,7 @@
   </div>
 </header>
 
-<div class="stale mono" id="stale">Keine frischen Daten. Laeuft der Sammler auf dem PC? Starte Status_starten.bat.</div>
+<div class="stale mono" id="stale">Keine neuen Daten. Ist der Sammler auf dem PC an? Starte Status_starten.bat.</div>
 
 <div class="grid">
   <section class="w span-8">
@@ -236,7 +236,7 @@ function ago(unix) {
 function agoText(unix) { const [n, u] = ago(unix); return n + ' ' + u.toLowerCase(); }
 function esc(t) { return String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-const STATE = { done: 'FERTIG', active: 'LAEUFT', waiting: 'WARTET', stopped: 'ABGEBROCHEN' };
+const STATE = { done: 'FERTIG', active: 'AKTIV', waiting: 'WARTET', stopped: 'ABGEBROCHEN' };
 
 function renderJobs(jobs) {
   const N = 40;
@@ -251,7 +251,7 @@ function renderJobs(jobs) {
             <div class="label mono" style="margin-top:22px">${esc(j.step).toUpperCase()} / ${STATE[j.state] || j.state}</div>
             <div class="job-name">${esc(j.name)}</div>
           </div>
-          <div class="job-word dot">LAEUFT</div>
+          <div class="job-word dot">AKTIV</div>
         </div>
         <div class="bar scan" style="--n:${N}">${dots}</div>
         <div class="facts mono">
@@ -263,7 +263,7 @@ function renderJobs(jobs) {
       </div>`;
     }
     if (j.kind === 'check') {
-      const word = { done: 'OK', active: 'LAEUFT', waiting: 'WARTET', stopped: 'STOPP' }[j.state] || j.state;
+      const word = { done: 'OK', active: 'AKTIV', waiting: 'WARTET', stopped: 'STOPP' }[j.state] || j.state;
       const cls = j.state === 'done' ? 'f' : '';
       const dots = Array.from({ length: N }, () => `<span class="${cls}"></span>`).join('');
       return `<div class="job">
@@ -301,7 +301,7 @@ function renderJobs(jobs) {
         <div><b>REST</b>${j.state === 'done' ? '-' : dur(j.eta)}</div>
       </div>
     </div>`;
-  }).join('') || '<div class="job-word dot wait" style="text-align:left;margin-top:26px">NICHTS OFFEN</div><div class="empty mono">Gerade laeuft kein Download und keine Installation.</div>';
+  }).join('') || '<div class="job-word dot wait" style="text-align:left;margin-top:26px">NICHTS OFFEN</div><div class="empty mono">Gerade ist kein Download und keine Installation aktiv.</div>';
 }
 
 function renderGit(g) {
@@ -340,7 +340,7 @@ function renderGit(g) {
         <div><b>Repo</b><span>${esc(l.repo)}</span></div>
         <div><b>Branch</b><span>${esc(l.branch || '-')}</span></div>
         <div><b>Nicht gepusht</b><span class="${l.ahead ? 'alert' : ''}">${l.ahead}</span></div>
-        <div><b>Offene Aenderungen</b><span class="${l.changes ? 'alert' : ''}">${l.changes}</span></div>
+        <div><b>Lokal bearbeitet</b><span class="${l.changes ? 'alert' : ''}">${l.changes}</span></div>
         <div><b>Branches online</b><span>${(l.branches || []).length}</span></div>
       </div>`;
   }
@@ -352,7 +352,7 @@ function renderGit(g) {
       <div><b>Du</b><span>${(g.today ?? 0) - (g.todayPartner ?? 0)}</span></div>
       <div><b>Commits gesamt</b><span>${g.total ?? 0}</span></div>
       <div><b>Dein letzter Push</b><span>${g.mine ? agoText(g.mine.time) : 'noch keiner'}</span></div>
-      <div><b>Repo geprueft</b><span>vor ${agoText(g.fetched)}</span></div>
+      <div><b>Letzte Abfrage</b><span>vor ${agoText(g.fetched)}</span></div>
     </div>`;
 }
 
@@ -384,7 +384,7 @@ function renderApps(apps) {
     || '<li class="empty mono">Keine Programme eingetragen.</li>';
 }
 
-// Lauflicht fuer Jobs ohne Zahlen
+// Lauflicht bei Jobs ohne Zahlen
 let scanPos = 0;
 setInterval(() => {
   scanPos++;
@@ -420,7 +420,7 @@ function render() {
   renderGit(s.git);
   renderPc(s.sys);
   renderApps(s.apps);
-  if (s.started) $('run').textContent = 'Sammler laeuft seit ' + dur(Date.now() / 1000 - s.started) + ' / alle 4 s, Repo jede Minute';
+  if (s.started) $('run').textContent = 'Sammler aktiv seit ' + dur(Date.now() / 1000 - s.started) + ' / alle 4 s, Repo jede Minute';
   renderDrives(s.drives);
   const age = (Date.now() - s.updated) / 1000;
   $('stale').classList.toggle('show', age > 20);
@@ -450,7 +450,7 @@ function load() {
 function tick() {
   const d = new Date();
   $('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
-  $('date').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long' }).toUpperCase();
+  $('date').textContent = d.toLocaleDateString('de-DE', { weekday: 'long' }).toUpperCase() + ', ' + d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 tick(); setInterval(tick, 1000);

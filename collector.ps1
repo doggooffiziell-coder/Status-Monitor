@@ -1,6 +1,6 @@
-# Sammelt Download-/Installationsstand, PC-Werte, laufende Programme und Git-Aktivitaet.
-# Schreibt public/status.js fuer die lokale Seite und schickt den Stand (falls remote.json da ist) an die Online-Seite.
-# Laeuft in einer Schleife, bis das Fenster geschlossen wird. Mit -Once nur ein Durchlauf (zum Testen).
+# Sammelt Download-/Installationsstand, PC-Werte, laufende Programme und Git-Verlauf.
+# Schreibt public/status.js zur lokalen Anzeige und schickt den Stand (falls remote.json da ist) an die Online-Seite.
+# Arbeitet in einer Schleife, bis das Fenster geschlossen wird. Mit -Once nur ein Durchlauf (zum Testen).
 param([switch]$Once)
 
 $ErrorActionPreference = 'Continue'
@@ -12,7 +12,7 @@ $remoteFile = Join-Path $here 'remote.json'
 if (Test-Path $remoteFile) { $remote = Get-Content $remoteFile -Raw | ConvertFrom-Json }
 $lastRemoteError = ''
 $prev = @{}          # letzte Messung pro Job (Tempo)
-$firstActive = @{}   # seit wann ein Job laeuft
+$firstActive = @{}   # seit wann ein Job aktiv ist
 $git = $null
 $lastFetch = [datetime]::MinValue
 $startedAt = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
@@ -149,7 +149,7 @@ while ($true) {
         $jobs += @{ name = $j.name; step = $j.step; kind = 'size'; bytes = $bytes; expected = $expected; pct = $pct; state = $state; speed = [math]::Round($speed); eta = $eta }
     }
 
-    # Ordner beobachten: jeder Unterordner/jede Datei, die gerade waechst, wird automatisch ein Job
+    # Ordner beobachten: jeder Unterordner/jede Datei, die gerade mehr wird, wird automatisch ein Job
     foreach ($w in @($cfg.watch)) {
         if (-not $w -or -not (Test-Path $w.path)) { continue }
         foreach ($c in @(Get-ChildItem $w.path -Force -ErrorAction SilentlyContinue)) {

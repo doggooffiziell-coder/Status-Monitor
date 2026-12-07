@@ -1,4 +1,4 @@
-// Kleiner Server fuer die Status-Seite (ohne Abhaengigkeiten).
+// Kleiner Server zur Status-Seite (ohne Zusatzpakete).
 // GET  /             -> Seite
 // GET  /api/status   -> letzter Stand (JSON)
 // POST /api/status   -> neuer Stand vom Sammler, braucht "Authorization: Bearer <STATUS_TOKEN>"
