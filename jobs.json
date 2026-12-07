@@ -16,6 +16,20 @@
       "expectedBytes": 11000000000,
       "doneFile": "D:\\Unity\\6000.3.30f1\\Editor\\Unity.exe",
       "process": "UnitySetup64-6000.3.30f1"
+    },
+    {
+      "name": "Unity Hub",
+      "step": "Installation",
+      "type": "check",
+      "process": "winget",
+      "doneCheck": "Get-AppxPackage -Name '*UnityHub*'",
+      "note": "Fuer die Unity-Lizenz"
     }
+  ],
+  "apps": [
+    { "name": "Unity Editor", "process": "Unity" },
+    { "name": "Unity Hub", "process": "Unity Hub" },
+    { "name": "Blender", "process": "blender" },
+    { "name": "VS Code", "process": "Code" }
   ]
 }

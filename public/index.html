@@ -107,6 +107,48 @@
     background: var(--red); color: #fff; font-size: 13px;
   }
   .stale.show { display: block; }
+  .span-3 { grid-column: span 3; }
+  @media (max-width: 1000px) { .span-3 { grid-column: span 6; } }
+  @media (max-width: 640px) { .span-3 { grid-column: span 12; } }
+
+  /* Job ohne Zahlen */
+  .job-word { font-size: clamp(44px, 6vw, 76px); line-height: .85; text-align: right; }
+  .job-word.done { color: var(--text); }
+  .job-word.wait { color: var(--dim); }
+  .bar.scan span.s { background: var(--red); }
+  .bar.scan span.t { background: #6b1013; }
+
+  /* Kennzahlen */
+  .kpi { margin-top: 20px; }
+  .kpi + .kpi { margin-top: 18px; }
+  .kpi .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .kpi .v { font-size: 34px; line-height: 1; }
+  .kpi .v small { font-size: .45em; color: var(--dim); }
+  .kpi .k { font-size: 11px; color: var(--dim); }
+  .mini { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin-top: 8px; }
+  .mini span { aspect-ratio: 1; border-radius: 50%; background: var(--dot-off); }
+  .mini span.f { background: var(--text); }
+  .mini span.r { background: var(--red); }
+
+  .big { font-size: 64px; line-height: .85; margin: 18px 0 4px; }
+  .big small { font-size: .4em; color: var(--dim); }
+  .pairs { margin-top: 18px; font-size: 13px; }
+  .pairs div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--line); gap: 12px; }
+  .pairs div:last-child { border-bottom: 0; }
+  .pairs b { font-weight: 400; color: var(--dim); }
+  .pairs .alert { color: var(--red); }
+
+  .apps { list-style: none; margin-top: 14px; }
+  .apps li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .apps li:last-child { border-bottom: 0; }
+  .apps .st { margin-left: auto; font-size: 11px; color: var(--dim); }
+  .apps li.off { color: var(--dim); }
+
+  .files { list-style: none; margin-top: 12px; font-size: 12px; max-height: 150px; overflow: auto; }
+  .files li { display: flex; gap: 10px; padding: 3px 0; color: var(--dim); }
+  .files li i { font-style: normal; width: 12px; color: var(--text); }
+  .files li i.A { color: var(--text); } .files li i.D { color: var(--red); }
+
   footer { margin-top: 28px; color: var(--dim); font-size: 11px; display: flex; justify-content: space-between; }
 </style>
 </head>
@@ -133,6 +175,26 @@
     <div id="partner"><div class="empty mono">Warte auf Daten ...</div></div>
   </section>
 
+  <section class="w span-3">
+    <div class="label mono"><span class="led ok" id="pcLed"></span>PC</div>
+    <div id="pc"><div class="empty mono">Warte auf Daten ...</div></div>
+  </section>
+
+  <section class="w span-3">
+    <div class="label mono"><span class="led ok" id="localLed"></span>DEIN REPO</div>
+    <div id="local"><div class="empty mono">Warte auf Daten ...</div></div>
+  </section>
+
+  <section class="w span-3">
+    <div class="label mono"><span class="led ok"></span>HEUTE</div>
+    <div id="today"><div class="empty mono">Warte auf Daten ...</div></div>
+  </section>
+
+  <section class="w span-3">
+    <div class="label mono"><span class="led ok"></span>PROGRAMME</div>
+    <ul class="apps" id="apps"></ul>
+  </section>
+
   <section class="w span-6">
     <div class="label mono"><span class="led ok"></span>REPO VERLAUF</div>
     <ul class="log" id="log"></ul>
@@ -146,7 +208,7 @@
 
 <footer class="mono">
   <span id="upd">-</span>
-  <span>Aktualisiert alle 4 s, Repo jede Minute</span>
+  <span id="run">Aktualisiert alle 4 s, Repo jede Minute</span>
 </footer>
 
 <script>
@@ -180,6 +242,26 @@ function renderJobs(jobs) {
   const N = 40;
   $('jobsLed').className = 'led' + (jobs.some(j => j.state === 'active') ? ' on' : ' ok');
   $('jobs').innerHTML = jobs.map(j => {
+    if (j.kind === 'check') {
+      const word = { done: 'OK', active: 'LAEUFT', waiting: 'WARTET', stopped: 'STOPP' }[j.state] || j.state;
+      const cls = j.state === 'done' ? 'f' : '';
+      const dots = Array.from({ length: N }, () => `<span class="${cls}"></span>`).join('');
+      return `<div class="job">
+        <div class="job-top">
+          <div>
+            <div class="label mono" style="margin-top:22px">${esc(j.step).toUpperCase()} / ${STATE[j.state] || j.state}</div>
+            <div class="job-name">${esc(j.name)}</div>
+          </div>
+          <div class="job-word dot ${j.state === 'done' ? 'done' : (j.state === 'waiting' ? 'wait' : '')}">${word}</div>
+        </div>
+        <div class="bar ${j.state === 'active' ? 'scan' : ''}" style="--n:${N}">${dots}</div>
+        <div class="facts mono">
+          <div><b>DAUER</b>${j.since && j.state === 'active' ? dur((Date.now() - j.since) / 1000) : '-'}</div>
+          <div><b>FORTSCHRITT</b>ohne Zahlen</div>
+          ${j.note ? `<div><b>WOZU</b>${esc(j.note)}</div>` : ''}
+        </div>
+      </div>`;
+    }
     const filled = Math.floor(j.pct / 100 * N);
     const dots = Array.from({ length: N }, (_, i) =>
       `<span class="${i < filled ? 'f' : (i === filled && j.state === 'active' ? 'h' : '')}"></span>`).join('');
@@ -212,7 +294,9 @@ function renderGit(g) {
     $('partner').innerHTML = `
       <div class="ago dot">${n}<small> ${u}</small></div>
       <div class="who mono">${esc(p.author)} / ${new Date(p.time * 1000).toLocaleString('de-DE', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</div>
-      <div class="msg"><span class="h mono">${esc(p.hash)}</span>${esc(p.msg)}</div>`;
+      <div class="msg"><span class="h mono">${esc(p.hash)}</span>${esc(p.msg)}</div>
+      ${(p.files || []).length ? `<ul class="files mono">${p.files.map(f =>
+        `<li><i class="${esc(f.s)}">${f.s === 'A' ? '+' : f.s === 'D' ? '-' : '~'}</i>${esc(f.f)}</li>`).join('')}</ul>` : ''}`;
   } else {
     $('partnerLed').className = 'led';
     $('partner').innerHTML = `<div class="ago dot">--</div><div class="empty mono">Noch nichts gepusht.</div>`;
@@ -224,7 +308,71 @@ function renderGit(g) {
       <span class="a mono">${c.me ? 'du' : esc(c.author)}</span></li>`).join('')
     || '<li class="empty mono">Noch keine Commits.</li>';
   if (!g.ok) $('log').insertAdjacentHTML('afterbegin', '<li class="empty mono">Repo konnte nicht abgefragt werden.</li>');
+
+  const l = g.local;
+  if (l) {
+    const todo = l.behind > 0 || l.ahead > 0 || l.changes > 0;
+    $('localLed').className = 'led' + (todo ? ' on' : ' ok');
+    $('local').innerHTML = `
+      <div class="big dot">${l.behind}<small> HINTER</small></div>
+      <div class="who mono">${l.behind ? 'Neue Commits zum Holen' : 'Auf dem neuesten Stand'}</div>
+      <div class="pairs mono">
+        <div><b>Repo</b><span>${esc(l.repo)}</span></div>
+        <div><b>Branch</b><span>${esc(l.branch || '-')}</span></div>
+        <div><b>Nicht gepusht</b><span class="${l.ahead ? 'alert' : ''}">${l.ahead}</span></div>
+        <div><b>Offene Aenderungen</b><span class="${l.changes ? 'alert' : ''}">${l.changes}</span></div>
+        <div><b>Branches online</b><span>${(l.branches || []).length}</span></div>
+      </div>`;
+  }
+  $('today').innerHTML = `
+    <div class="big dot">${g.today ?? 0}<small> COMMITS</small></div>
+    <div class="who mono">seit Mitternacht</div>
+    <div class="pairs mono">
+      <div><b>Partner</b><span>${g.todayPartner ?? 0}</span></div>
+      <div><b>Du</b><span>${(g.today ?? 0) - (g.todayPartner ?? 0)}</span></div>
+      <div><b>Commits gesamt</b><span>${g.total ?? 0}</span></div>
+      <div><b>Dein letzter Push</b><span>${g.mine ? agoText(g.mine.time) : 'noch keiner'}</span></div>
+      <div><b>Repo geprueft</b><span>vor ${agoText(g.fetched)}</span></div>
+    </div>`;
 }
+
+function meter(pct, warnAt) {
+  const n = 20, on = Math.round(Math.min(100, Math.max(0, pct)) / 100 * n);
+  return `<div class="mini">${Array.from({ length: n }, (_, i) =>
+    `<span class="${i < on ? (pct >= warnAt ? 'r' : 'f') : ''}"></span>`).join('')}</div>`;
+}
+function speed(b) { return b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB/s' : (b / 1e3).toFixed(0) + ' KB/s'; }
+
+function renderPc(p) {
+  if (!p) return;
+  const ram = p.ramUsed / p.ramTotal * 100;
+  $('pcLed').className = 'led' + (p.cpu > 85 || ram > 90 ? ' on' : ' ok');
+  $('pc').innerHTML = `
+    <div class="kpi"><div class="row"><span class="v dot">${p.cpu}<small>%</small></span><span class="k mono">CPU</span></div>${meter(p.cpu, 85)}</div>
+    <div class="kpi"><div class="row"><span class="v dot">${Math.round(ram)}<small>%</small></span><span class="k mono">RAM ${(p.ramUsed / 1e9).toFixed(1)} / ${(p.ramTotal / 1e9).toFixed(0)} GB</span></div>${meter(ram, 90)}</div>
+    <div class="pairs mono">
+      <div><b>Netz runter</b><span>${speed(p.netDown)}</span></div>
+      <div><b>Netz hoch</b><span>${speed(p.netUp)}</span></div>
+      <div><b>An seit</b><span>${dur(Date.now() / 1000 - p.boot)}</span></div>
+    </div>`;
+}
+
+function renderApps(apps) {
+  $('apps').innerHTML = (apps || []).map(a => `
+    <li class="${a.on ? '' : 'off'}"><span class="led ${a.on ? 'ok' : ''}"></span>${esc(a.name)}
+      <span class="st mono">${a.on ? (a.since ? 'seit ' + agoText(a.since) : 'offen') + ' / ' + gb(a.mem) : 'aus'}</span></li>`).join('')
+    || '<li class="empty mono">Keine Programme eingetragen.</li>';
+}
+
+// Lauflicht fuer Jobs ohne Zahlen
+let scanPos = 0;
+setInterval(() => {
+  scanPos++;
+  document.querySelectorAll('.bar.scan').forEach(bar => {
+    const d = bar.children, n = d.length, p = scanPos % (n + 6) - 3;
+    for (let i = 0; i < n; i++) d[i].className = i === p ? 's' : (Math.abs(i - p) === 1 ? 't' : '');
+  });
+}, 90);
 
 function renderDrives(ds) {
   const R = 60, N = 48;
@@ -250,6 +398,9 @@ function render() {
   if (!s) return;
   renderJobs(s.jobs || []);
   renderGit(s.git);
+  renderPc(s.sys);
+  renderApps(s.apps);
+  if (s.started) $('run').textContent = 'Sammler laeuft seit ' + dur(Date.now() / 1000 - s.started) + ' / alle 4 s, Repo jede Minute';
   renderDrives(s.drives);
   const age = (Date.now() - s.updated) / 1000;
   $('stale').classList.toggle('show', age > 20);
