@@ -194,7 +194,7 @@ function renderJobs(jobs) {
       </div>
       <div class="bar" style="--n:${N}">${dots}</div>
       <div class="facts mono">
-        <div><b>STAND</b>${gb(j.bytes)} / ${j.expected ? '~' + gb(j.expected) : '?'}</div>
+        <div><b>STAND</b>${j.state === 'done' ? gb(j.bytes) : gb(j.bytes) + ' / ' + (j.expected ? '~' + gb(j.expected) : '?')}</div>
         <div><b>TEMPO</b>${j.state === 'done' ? '-' : (j.speed ? gb(j.speed) + '/s' : '-')}</div>
         <div><b>REST</b>${j.state === 'done' ? '-' : dur(j.eta)}</div>
       </div>
