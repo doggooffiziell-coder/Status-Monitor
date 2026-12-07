@@ -1,0 +1,5 @@
+# lokal erzeugt bzw. geheim
+public/status.js
+public/status.js.tmp
+remote.json
+node_modules/

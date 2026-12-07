@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Status</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@600;800;900&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000;
+    --card: #111111;
+    --card2: #1a1a1a;
+    --line: #2a2a2a;
+    --text: #e8e8e8;
+    --dim: #8a8a8a;
+    --dot-off: #262626;
+    --red: #d71921;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--text); }
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 40px clamp(16px, 4vw, 56px) 56px;
+    background-image: radial-gradient(#1c1c1c 1px, transparent 1.3px);
+    background-size: 16px 16px;
+  }
+  .mono { font-family: "Space Mono", ui-monospace, monospace; }
+  .dot { font-family: Doto, "Space Mono", monospace; font-weight: 900; letter-spacing: .02em; }
+
+  header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 36px; gap: 24px; flex-wrap: wrap;
+  }
+  header h1 { font-size: clamp(48px, 8vw, 92px); line-height: .85; }
+  header h1 i { color: var(--red); font-style: normal; }
+  .clock { text-align: right; }
+  .clock .t { font-size: 44px; line-height: 1; }
+  .clock .d { color: var(--dim); font-size: 12px; margin-top: 6px; }
+
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(12, 1fr);
+  }
+  .w {
+    background: var(--card); border-radius: 28px; padding: 26px 28px;
+    position: relative; overflow: hidden;
+  }
+  .span-8 { grid-column: span 8; } .span-4 { grid-column: span 4; }
+  .span-6 { grid-column: span 6; } .span-12 { grid-column: span 12; }
+  @media (max-width: 1000px) { .span-8, .span-4, .span-6 { grid-column: span 12; } }
+
+  .label { font-size: 12px; color: var(--dim); display: flex; align-items: center; gap: 8px; }
+  .led { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); flex: none; }
+  .led.on { background: var(--red); animation: blink 1.2s steps(2, start) infinite; }
+  .led.ok { background: var(--text); }
+  @keyframes blink { to { visibility: hidden; } }
+
+  /* Job */
+  .job + .job { margin-top: 30px; padding-top: 30px; border-top: 1px dashed var(--line); }
+  .job-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .job-name { font-size: 22px; font-weight: 500; margin-top: 10px; }
+  .job-pct { font-size: clamp(64px, 9vw, 112px); line-height: .8; text-align: right; }
+  .job-pct small { font-size: .38em; color: var(--dim); }
+  .bar { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 5px; margin: 26px 0 16px; }
+  .bar span { aspect-ratio: 1; border-radius: 50%; background: var(--dot-off); transition: background .4s; }
+  .bar span.f { background: var(--text); }
+  .bar span.h { background: var(--red); }
+  .facts { display: flex; gap: 28px; flex-wrap: wrap; font-size: 13px; }
+  .facts div b { display: block; color: var(--dim); font-weight: 400; font-size: 11px; margin-bottom: 3px; }
+
+  /* Partner */
+  .ago { font-size: clamp(56px, 7vw, 88px); line-height: .85; margin: 22px 0 6px; }
+  .ago small { font-size: .4em; color: var(--dim); }
+  .who { font-size: 14px; color: var(--dim); }
+  .msg {
+    margin-top: 22px; padding: 16px 18px; background: var(--card2); border-radius: 18px;
+    font-size: 14px; line-height: 1.45;
+  }
+  .msg .h { color: var(--red); font-size: 12px; display: block; margin-bottom: 6px; }
+
+  /* Verlauf */
+  .log { list-style: none; margin-top: 16px; }
+  .log li {
+    display: grid; grid-template-columns: 16px 90px 1fr auto; gap: 12px; align-items: center;
+    padding: 11px 0; border-bottom: 1px dashed var(--line); font-size: 14px;
+  }
+  .log li:last-child { border-bottom: 0; }
+  .log .pip { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--text); }
+  .log .pip.p { background: var(--red); border-color: var(--red); }
+  .log .when { color: var(--dim); font-size: 12px; }
+  .log .m { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log .a { color: var(--dim); font-size: 12px; }
+
+  /* Laufwerke */
+  .drives { display: flex; gap: 28px; justify-content: space-around; margin-top: 14px; }
+  .ring { text-align: center; }
+  .ring svg { width: 140px; height: 140px; }
+  .ring .n { font-size: 36px; margin-top: -92px; height: 92px; }
+  .ring .s { font-size: 12px; color: var(--dim); margin-top: 6px; }
+  .ring.warn .n { color: var(--red); }
+
+  .empty { color: var(--dim); font-size: 14px; margin-top: 18px; }
+  .stale {
+    display: none; margin-bottom: 16px; padding: 14px 20px; border-radius: 18px;
+    background: var(--red); color: #fff; font-size: 13px;
+  }
+  .stale.show { display: block; }
+  footer { margin-top: 28px; color: var(--dim); font-size: 11px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="dot">STATUS<i>.</i></h1>
+  <div class="clock">
+    <div class="t dot" id="clock">--:--</div>
+    <div class="d mono" id="date"></div>
+  </div>
+</header>
+
+<div class="stale mono" id="stale">Keine frischen Daten. Laeuft der Sammler auf dem PC? Starte Status_starten.bat.</div>
+
+<div class="grid">
+  <section class="w span-8">
+    <div class="label mono"><span class="led" id="jobsLed"></span>DOWNLOADS &amp; INSTALLATIONEN</div>
+    <div id="jobs"><div class="empty mono">Warte auf Daten ...</div></div>
+  </section>
+
+  <section class="w span-4">
+    <div class="label mono"><span class="led" id="partnerLed"></span>PARTNER ZULETZT AKTIV</div>
+    <div id="partner"><div class="empty mono">Warte auf Daten ...</div></div>
+  </section>
+
+  <section class="w span-6">
+    <div class="label mono"><span class="led ok"></span>REPO VERLAUF</div>
+    <ul class="log" id="log"></ul>
+  </section>
+
+  <section class="w span-6">
+    <div class="label mono"><span class="led ok"></span>SPEICHER FREI</div>
+    <div class="drives" id="drives"></div>
+  </section>
+</div>
+
+<footer class="mono">
+  <span id="upd">-</span>
+  <span>Aktualisiert alle 4 s, Repo jede Minute</span>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+
+function gb(b) {
+  if (b >= 1e9) return (b / 1e9).toFixed(2) + ' GB';
+  if (b >= 1e6) return (b / 1e6).toFixed(0) + ' MB';
+  return (b / 1e3).toFixed(0) + ' KB';
+}
+function dur(s) {
+  if (s == null) return '-';
+  if (s < 60) return Math.round(s) + ' s';
+  if (s < 3600) return Math.floor(s / 60) + ' min ' + pad(Math.round(s % 60)) + ' s';
+  return Math.floor(s / 3600) + ' h ' + pad(Math.floor(s % 3600 / 60)) + ' min';
+}
+function ago(unix) {
+  const s = Math.max(0, Date.now() / 1000 - unix);
+  if (s < 60) return [Math.round(s), 'SEK'];
+  if (s < 3600) return [Math.floor(s / 60), 'MIN'];
+  if (s < 86400) return [Math.floor(s / 3600), 'STD'];
+  return [Math.floor(s / 86400), s < 172800 ? 'TAG' : 'TAGE'];
+}
+function agoText(unix) { const [n, u] = ago(unix); return n + ' ' + u.toLowerCase(); }
+function esc(t) { return String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+const STATE = { done: 'FERTIG', active: 'LAEUFT', waiting: 'WARTET', stopped: 'ABGEBROCHEN' };
+
+function renderJobs(jobs) {
+  const N = 40;
+  $('jobsLed').className = 'led' + (jobs.some(j => j.state === 'active') ? ' on' : ' ok');
+  $('jobs').innerHTML = jobs.map(j => {
+    const filled = Math.floor(j.pct / 100 * N);
+    const dots = Array.from({ length: N }, (_, i) =>
+      `<span class="${i < filled ? 'f' : (i === filled && j.state === 'active' ? 'h' : '')}"></span>`).join('');
+    const pct = j.pct >= 100 ? '100' : j.pct.toFixed(j.pct < 10 ? 1 : 0);
+    return `<div class="job">
+      <div class="job-top">
+        <div>
+          <div class="label mono" style="margin-top:22px">${esc(j.step).toUpperCase()} / ${STATE[j.state] || j.state}</div>
+          <div class="job-name">${esc(j.name)}</div>
+        </div>
+        <div class="job-pct dot">${pct}<small>%</small></div>
+      </div>
+      <div class="bar" style="--n:${N}">${dots}</div>
+      <div class="facts mono">
+        <div><b>STAND</b>${gb(j.bytes)} / ${j.expected ? '~' + gb(j.expected) : '?'}</div>
+        <div><b>TEMPO</b>${j.state === 'done' ? '-' : (j.speed ? gb(j.speed) + '/s' : '-')}</div>
+        <div><b>REST</b>${j.state === 'done' ? '-' : dur(j.eta)}</div>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty mono">Keine Jobs eingetragen.</div>';
+}
+
+function renderGit(g) {
+  if (!g) return;
+  const p = g.partner;
+  if (p) {
+    const [n, u] = ago(p.time);
+    const fresh = Date.now() / 1000 - p.time < 1800;
+    $('partnerLed').className = 'led' + (fresh ? ' on' : ' ok');
+    $('partner').innerHTML = `
+      <div class="ago dot">${n}<small> ${u}</small></div>
+      <div class="who mono">${esc(p.author)} / ${new Date(p.time * 1000).toLocaleString('de-DE', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</div>
+      <div class="msg"><span class="h mono">${esc(p.hash)}</span>${esc(p.msg)}</div>`;
+  } else {
+    $('partnerLed').className = 'led';
+    $('partner').innerHTML = `<div class="ago dot">--</div><div class="empty mono">Noch nichts gepusht.</div>`;
+  }
+  $('log').innerHTML = (g.recent || []).map(c => `
+    <li><span class="pip ${c.me ? '' : 'p'}"></span>
+      <span class="when mono">${agoText(c.time)}</span>
+      <span class="m">${esc(c.msg)}</span>
+      <span class="a mono">${c.me ? 'du' : esc(c.author)}</span></li>`).join('')
+    || '<li class="empty mono">Noch keine Commits.</li>';
+  if (!g.ok) $('log').insertAdjacentHTML('afterbegin', '<li class="empty mono">Repo konnte nicht abgefragt werden.</li>');
+}
+
+function renderDrives(ds) {
+  const R = 60, N = 48;
+  $('drives').innerHTML = (ds || []).map(d => {
+    const freePct = d.free / d.total;
+    const warn = freePct < 0.05;
+    const on = Math.max(warn ? 1 : 0, Math.round(freePct * N));
+    const dots = Array.from({ length: N }, (_, i) => {
+      const a = -Math.PI / 2 + i / N * 2 * Math.PI;
+      const fill = i < on ? (warn ? '#d71921' : '#e8e8e8') : '#262626';
+      return `<circle cx="${(70 + R * Math.cos(a)).toFixed(1)}" cy="${(70 + R * Math.sin(a)).toFixed(1)}" r="3.6" fill="${fill}"/>`;
+    }).join('');
+    return `<div class="ring ${warn ? 'warn' : ''}">
+      <svg viewBox="0 0 140 140">${dots}</svg>
+      <div class="n dot">${d.name}:</div>
+      <div class="s mono">${gb(d.free)} frei / ${Math.round(freePct * 100)}%</div>
+    </div>`;
+  }).join('');
+}
+
+function render() {
+  const s = window.__STATUS;
+  if (!s) return;
+  renderJobs(s.jobs || []);
+  renderGit(s.git);
+  renderDrives(s.drives);
+  const age = (Date.now() - s.updated) / 1000;
+  $('stale').classList.toggle('show', age > 20);
+  $('upd').textContent = 'Daten von ' + new Date(s.updated).toLocaleTimeString('de-DE');
+}
+
+const ONLINE = location.protocol.startsWith('http');
+
+function load() {
+  if (ONLINE) {
+    fetch('/api/status', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(s => { if (s) { window.__STATUS = s; render(); } else $('stale').classList.add('show'); })
+      .catch(() => $('stale').classList.add('show'));
+    return;
+  }
+  const old = document.getElementById('statusScript');
+  if (old) old.remove();
+  const sc = document.createElement('script');
+  sc.id = 'statusScript';
+  sc.src = 'status.js?t=' + Date.now();
+  sc.onload = render;
+  sc.onerror = () => $('stale').classList.add('show');
+  document.body.appendChild(sc);
+}
+
+function tick() {
+  const d = new Date();
+  $('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  $('date').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long' }).toUpperCase();
+}
+
+tick(); setInterval(tick, 1000);
+load(); setInterval(load, 3000);
+</script>
+</body>
+</html>

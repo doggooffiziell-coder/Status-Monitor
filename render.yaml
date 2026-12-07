@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: status-monitor
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: STATUS_TOKEN
+        generateValue: true
