@@ -241,6 +241,7 @@ const STATE = { done: 'FERTIG', active: 'LAEUFT', waiting: 'WARTET', stopped: 'A
 function renderJobs(jobs) {
   const N = 40;
   $('jobsLed').className = 'led' + (jobs.some(j => j.state === 'active') ? ' on' : ' ok');
+  jobs = jobs.filter(j => j.state !== 'done');   // Fertiges ausblenden
   $('jobs').innerHTML = jobs.map(j => {
     if (j.kind === 'check') {
       const word = { done: 'OK', active: 'LAEUFT', waiting: 'WARTET', stopped: 'STOPP' }[j.state] || j.state;
@@ -281,7 +282,7 @@ function renderJobs(jobs) {
         <div><b>REST</b>${j.state === 'done' ? '-' : dur(j.eta)}</div>
       </div>
     </div>`;
-  }).join('') || '<div class="empty mono">Keine Jobs eingetragen.</div>';
+  }).join('') || '<div class="job-word dot wait" style="text-align:left;margin-top:26px">NICHTS OFFEN</div><div class="empty mono">Gerade laeuft kein Download und keine Installation.</div>';
 }
 
 function renderGit(g) {

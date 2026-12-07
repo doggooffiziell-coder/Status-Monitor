@@ -1,31 +1,6 @@
 {
   "repo": "D:\\Claude\\Github\\Screwed-Up",
-  "jobs": [
-    {
-      "name": "Unity 6000.3.30f1",
-      "step": "Download",
-      "type": "file",
-      "path": "D:\\Unity\\_download\\UnitySetup64-6000.3.30f1.exe",
-      "expectedBytes": 4207776656
-    },
-    {
-      "name": "Unity 6000.3.30f1",
-      "step": "Installation",
-      "type": "folder",
-      "path": "D:\\Unity\\6000.3.30f1",
-      "expectedBytes": 11000000000,
-      "doneFile": "D:\\Unity\\6000.3.30f1\\Editor\\Unity.exe",
-      "process": "UnitySetup64-6000.3.30f1"
-    },
-    {
-      "name": "Unity Hub",
-      "step": "Installation",
-      "type": "check",
-      "process": "winget",
-      "doneCheck": "Get-AppxPackage -Name '*UnityHub*'",
-      "note": "Fuer die Unity-Lizenz"
-    }
-  ],
+  "jobs": [],
   "apps": [
     { "name": "Unity Editor", "process": "Unity" },
     { "name": "Unity Hub", "process": "Unity Hub" },
