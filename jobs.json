@@ -1,6 +1,10 @@
 {
   "repo": "D:\\Claude\\Github\\Screwed-Up",
   "jobs": [],
+  "watch": [
+    { "path": "D:\\Unity\\Installationsspeicherort", "step": "Installation", "label": "Unity" },
+    { "path": "D:\\Unity\\Download Speicherot", "step": "Download", "label": "" }
+  ],
   "apps": [
     { "name": "Unity Editor", "process": "Unity" },
     { "name": "Unity Hub", "process": "Unity Hub" },

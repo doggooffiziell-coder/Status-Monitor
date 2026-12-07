@@ -149,6 +149,32 @@ while ($true) {
         $jobs += @{ name = $j.name; step = $j.step; kind = 'size'; bytes = $bytes; expected = $expected; pct = $pct; state = $state; speed = [math]::Round($speed); eta = $eta }
     }
 
+    # Ordner beobachten: jeder Unterordner/jede Datei, die gerade waechst, wird automatisch ein Job
+    foreach ($w in @($cfg.watch)) {
+        if (-not $w -or -not (Test-Path $w.path)) { continue }
+        foreach ($c in @(Get-ChildItem $w.path -Force -ErrorAction SilentlyContinue)) {
+            $key = "watch|$($c.FullName)"
+            $bytes = if ($c.PSIsContainer) { Get-FolderBytes $c.FullName } else { [int64]$c.Length }
+            $speed = 0
+            if ($prev.ContainsKey($key)) {
+                $p = $prev[$key]
+                $dt = ($now - $p.t) / 1000.0
+                if ($dt -gt 0) { $speed = [math]::Max(0, ($bytes - $p.b) / $dt) }
+                $speed = 0.6 * $speed + 0.4 * $p.s
+                $grewAt = if ($bytes -ne $p.b) { $now } else { $p.g }
+            } else { $grewAt = 0 }
+            $prev[$key] = @{ t = $now; b = $bytes; s = $speed; g = $grewAt }
+            $active = $grewAt -gt 0 -and ($now - $grewAt) -lt 30000
+            if ($active -and -not $firstActive.ContainsKey($key)) { $firstActive[$key] = $now }
+            if (-not $active) { $firstActive.Remove($key) | Out-Null }
+            $jobs += @{
+                name = $(if ($w.label) { "$($w.label) $($c.Name)" } else { $c.Name }); step = $w.step; kind = 'grow'
+                state = $(if ($active) { 'active' } else { 'done' }); bytes = $bytes; speed = [math]::Round($speed)
+                since = $(if ($firstActive.ContainsKey($key)) { $firstActive[$key] } else { $null })
+            }
+        }
+    }
+
     if (((Get-Date) - $lastFetch).TotalSeconds -ge 60) {
         $git = Get-GitInfo $cfg.repo
         $lastFetch = Get-Date

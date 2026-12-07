@@ -243,6 +243,25 @@ function renderJobs(jobs) {
   $('jobsLed').className = 'led' + (jobs.some(j => j.state === 'active') ? ' on' : ' ok');
   jobs = jobs.filter(j => j.state !== 'done');   // Fertiges ausblenden
   $('jobs').innerHTML = jobs.map(j => {
+    if (j.kind === 'grow') {
+      const dots = Array.from({ length: N }, () => '<span></span>').join('');
+      return `<div class="job">
+        <div class="job-top">
+          <div>
+            <div class="label mono" style="margin-top:22px">${esc(j.step).toUpperCase()} / ${STATE[j.state] || j.state}</div>
+            <div class="job-name">${esc(j.name)}</div>
+          </div>
+          <div class="job-word dot">LAEUFT</div>
+        </div>
+        <div class="bar scan" style="--n:${N}">${dots}</div>
+        <div class="facts mono">
+          <div><b>STAND</b>${gb(j.bytes)}</div>
+          <div><b>TEMPO</b>${j.speed ? gb(j.speed) + '/s' : '-'}</div>
+          <div><b>DAUER</b>${j.since ? dur((Date.now() - j.since) / 1000) : '-'}</div>
+          <div><b>GESAMT</b>unbekannt</div>
+        </div>
+      </div>`;
+    }
     if (j.kind === 'check') {
       const word = { done: 'OK', active: 'LAEUFT', waiting: 'WARTET', stopped: 'STOPP' }[j.state] || j.state;
       const cls = j.state === 'done' ? 'f' : '';
